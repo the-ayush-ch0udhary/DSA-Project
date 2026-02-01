@@ -10,7 +10,6 @@ import { useState, useEffect, useRef } from 'react';
 import { getApiUrl } from '@/lib/auth';
 import type { Problem } from '@/lib/types';
 import dynamic from 'next/dynamic';
-import { createCppTemplate } from '@/components/CodeEditor';
 
 // Dynamically import CodeEditor to avoid SSR issues with Monaco
 const CodeEditor = dynamic(() => import('@/components/CodeEditor'), {
