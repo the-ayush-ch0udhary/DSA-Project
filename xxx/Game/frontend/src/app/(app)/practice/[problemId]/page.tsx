@@ -52,20 +52,45 @@ export default function ProblemPage({ params }: { params: Promise<{ problemId: s
   const fetchProblem = async (id: string) => {
     try {
       const API_URL = getApiUrl();
-      const response = await fetch(`${API_URL}/api/problems/${id}`);
       
-      if (!response.ok) {
+      // Fetch problem details
+      const problemResponse = await fetch(`${API_URL}/api/problems/${id}`);
+      
+      if (!problemResponse.ok) {
         setProblem(null);
         return;
       }
       
-      const data = await response.json();
-      setProblem(data);
+      const problemData = await problemResponse.json();
+      setProblem(problemData);
       
-      // Create C++ template for the problem
-      const template = createCppTemplate(data.title, 'vector<int> twoSum(vector<int>& nums, int target)');
-      setDefaultCode(template);
-      setCode(template);
+      // Fetch C++ template from API (metadata-driven)
+      const templateResponse = await fetch(`${API_URL}/api/problems/${id}/template`);
+      
+      if (templateResponse.ok) {
+        const templateData = await templateResponse.json();
+        const template = templateData.template;
+        setDefaultCode(template);
+        setCode(template);
+      } else {
+        // Fallback: Use a basic template if template generation fails
+        console.warn('Failed to fetch template, using fallback');
+        const fallbackTemplate = `#include <iostream>
+using namespace std;
+
+class Solution {
+public:
+    // Write your solution here
+    int solve() {
+        // USER CODE START
+        
+        // USER CODE END
+        return 0;
+    }
+};`;
+        setDefaultCode(fallbackTemplate);
+        setCode(fallbackTemplate);
+      }
     } catch (error) {
       console.error('Failed to fetch problem:', error);
       setProblem(null);
