@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Code2, RefreshCw, Download, Loader2 } from 'lucide-react';
-import { createCppTemplate } from '@/components/CodeEditor';
 
 const CodeEditor = dynamic(() => import('@/components/CodeEditor'), {
   ssr: false,
@@ -16,15 +15,25 @@ const CodeEditor = dynamic(() => import('@/components/CodeEditor'), {
   ),
 });
 
+// Simple default template for demo purposes
+const defaultTemplate = `#include <iostream>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        // USER CODE START
+        // Write your solution here
+        
+        // USER CODE END
+    }
+};`;
+
 export default function EditorDemo() {
   const [code, setCode] = useState('');
   const [resetTrigger, setResetTrigger] = useState(0);
   const [extractedCode, setExtractedCode] = useState('');
-
-  const defaultTemplate = createCppTemplate(
-    'Two Sum',
-    'vector<int> twoSum(vector<int>& nums, int target)'
-  );
 
   const handleReset = () => {
     setResetTrigger(prev => prev + 1);
