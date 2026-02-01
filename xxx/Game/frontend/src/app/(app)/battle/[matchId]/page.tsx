@@ -9,9 +9,8 @@ import { useState, useEffect } from 'react';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { authenticatedFetch } from '@/lib/auth';
+import { authenticatedFetch, getApiUrl } from '@/lib/auth';
 import dynamic from 'next/dynamic';
-import { createCppTemplate } from '@/components/CodeEditor';
 
 // Dynamically import CodeEditor to avoid SSR issues with Monaco
 const CodeEditor = dynamic(() => import('@/components/CodeEditor'), {
