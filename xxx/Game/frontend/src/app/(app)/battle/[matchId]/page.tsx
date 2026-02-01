@@ -38,13 +38,43 @@ export default function BattleRoomPage({ params }: { params: { matchId: string }
   const { toast } = useToast();
 
   useEffect(() => {
-    if(problem) {
-      // Create C++ template for the battle problem
-      // Extract function signature from defaultCode if possible
-      const template = createCppTemplate(problem.title, 'bool isValid(string s)');
-      setDefaultCode(template);
-      setCode(template);
+    // Fetch C++ template dynamically for battle problem
+    const fetchBattleTemplate = async () => {
+      if (problem && problem.id) {
+        try {
+          const API_URL = getApiUrl();
+          const templateResponse = await fetch(`${API_URL}/api/problems/${problem.id}/template`);
+          
+          if (templateResponse.ok) {
+            const templateData = await templateResponse.json();
+            const template = templateData.template;
+            setDefaultCode(template);
+            setCode(template);
+          } else {
+            // Fallback template if API fails
+            const fallbackTemplate = `#include <iostream>
+using namespace std;
+
+class Solution {
+public:
+    // Write your solution here
+    bool solve() {
+        // USER CODE START
+        
+        // USER CODE END
+        return false;
     }
+};`;
+            setDefaultCode(fallbackTemplate);
+            setCode(fallbackTemplate);
+          }
+        } catch (error) {
+          console.error('Failed to fetch battle template:', error);
+        }
+      }
+    };
+
+    fetchBattleTemplate();
 
     const timer = setInterval(() => {
       setTimeLeft(prev => {
