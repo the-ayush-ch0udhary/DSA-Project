@@ -19,6 +19,7 @@ from typing import List
 from code_wrapper import generate_wrapper
 from judge0_service import execute_code as judge0_execute_code
 from verdict_service import get_verdict
+from cpp_template_generator import generate_cpp_template, validate_problem_metadata
 
 app = FastAPI(title="CodeDuel Arena API")
 
