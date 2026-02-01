@@ -226,20 +226,4 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   );
 };
 
-// Export helper to create default template
-export const createCppTemplate = (problemTitle: string = 'Two Sum', functionSignature: string = 'vector<int> twoSum(vector<int>& nums, int target)'): string => {
-  return `#include <vector>
-using namespace std;
-
-class Solution {
-public:
-    ${functionSignature} {
-        // USER CODE START
-        // Write your solution here
-        
-        // USER CODE END
-    }
-};`;
-};
-
 export default CodeEditor;
