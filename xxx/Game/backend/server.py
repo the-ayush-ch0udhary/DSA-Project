@@ -409,6 +409,68 @@ async def get_problem(problem_id: str):
     return problem
 
 
+@app.get("/api/problems/{problem_id}/template")
+async def get_problem_template(problem_id: str):
+    """
+    Get C++ template code for a specific problem
+    Uses metadata-driven template generation
+    Works for BOTH Practice and Battle modes
+    
+    Returns:
+    {
+        "success": true,
+        "template": "C++ code template string",
+        "problemId": "two-sum",
+        "metadata": {...}
+    }
+    """
+    try:
+        # Fetch problem from database
+        problem = problems_collection.find_one({"problem_id": problem_id})
+        
+        if not problem:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Problem '{problem_id}' not found"
+            )
+        
+        # Get metadata for template generation
+        problem_metadata = problem.get("metadata")
+        
+        if not problem_metadata:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Problem '{problem_id}' is missing metadata for template generation. Please contact support."
+            )
+        
+        # Validate metadata structure
+        is_valid, error_msg = validate_problem_metadata(problem_metadata)
+        if not is_valid:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Invalid metadata for problem '{problem_id}': {error_msg}"
+            )
+        
+        # Generate C++ template using metadata
+        template = generate_cpp_template(problem_metadata)
+        
+        return {
+            "success": True,
+            "template": template,
+            "problemId": problem_id,
+            "problemTitle": problem.get("title", "Unknown"),
+            "metadata": problem_metadata
+        }
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to generate template: {str(e)}"
+        )
+
+
 @app.post("/api/explainer/explain")
 async def explain_code(request: CodeExplainerRequest, current_user: dict = Depends(get_current_user)):
     """
